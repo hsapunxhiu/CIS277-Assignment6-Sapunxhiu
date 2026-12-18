@@ -5,11 +5,11 @@
 
 ## Design
 ### Initial Plan
-- **Bucket selection:** Compute `key % bucketCount()` to pick the home bucket index in `buckets_`.
-- **Collision vs. repeated key:** A **collision** occurs when two *different* keys produce the same bucket index; both are stored in the same bucket vector. A **repeated key** occurs when `put` receives a key that already exists in that bucket; its value is overwritten in place and `put` returns `false`.
-- **Find within a bucket:** Linearly scan only the vector at `buckets_[key % bucketCount()]` and compare `entry.first == key`. Return a copy of `entry.second` wrapped in `std::optional<std::string>`, or `std::nullopt` if absent.
-- **Update:** In `put`, if the key is found in its home bucket, overwrite `entry.second = value` and leave `entryCount_` unchanged.
-- **Erase without removing neighbors:** In `erase`, locate the matching key's index `i` in its home bucket vector and call `bucket.erase(bucket.begin() + i)`. All other entries in that vector remain intact.
+- **Bucket selection:** Every time a value is taken, the program will compute `key % bucketCount()` to pick the bucket index in `buckets_` that the value will be stored in.
+- **Collision vs. repeated key:** A **collision** occurs when two different keys produce the same bucket index; both are stored in the same bucket vector. A **repeated key** occurs when `put` receives a key that already exists in that bucket; its value is overwritten in place and `put` returns `false`.
+- **To find a value within a bucket:** The program will linearly scan only the vector at `buckets_[key % bucketCount()]` and compare `entry.first == key`.
+- **Update:** In `put`, if the key is found in its home bucket, `entry.second = value` will be overwritten and leave `entryCount_` unchanged.
+- **Erase without removing neighbors:** After locating the matching key's index `i` in its home bucket vector, the program will call `bucket.erase(bucket.begin() + i)`. All other entries in that vector remain intact.
 - **Entry count changes:** `entryCount_` increments by `1` only when `put` inserts a new key, and decrements by `1` only when `erase` finds and removes an existing key.
 
 ### Hand-Drawn Prediction (7 Buckets)
